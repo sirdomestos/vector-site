@@ -2,8 +2,11 @@
 import iphone from './images/Iphone 16-17.png'
 import iphone15 from './images/Iphone 15.png'
 import iphone12 from './images/Iphone 12-14.png'
+import iphoneX from './images/Iphone X-Xs.png'
+import iphoneClassic from './images/iphone-classic.svg'
 import laptop from './images/Laptop.png'
 import server from './images/Server.png'
+import pc from './images/PC.png'
 
 export const company = {
   name: 'Сервисный центр «Вектор»',
@@ -38,28 +41,33 @@ export const qualities = [
 ]
 const onRequest = { id: 'request', short: 'Цена по запросу', label: 'цена по запросу' }
 
-const iphone15and16 = {
-  screen: { premium: 30000, near: 17800, china: 11500 },
-  battery: { premium: 7000, near: 6500 },
-  back: { premium: 11000 },
-  camera: { near: 13000 },
-  port: { premium: 9500 },
-  speaker: { premium: 5000 },
-}
-
-// Нет модели или вида работ — значит, «цена по запросу»
+// Цены с sc-vector.com. Нет модели или вида работ — значит, «цена по запросу»
 const prices = {
-  16: iphone15and16,
-  15: iphone15and16,
-  12: {
-    screen: { premium: 16000, near: 11000, china: 6000 },
-    battery: { premium: 5000, near: 4000 },
-    back: { near: 8000 },
-    camera: { near: 8800 },
-    port: { premium: 5500 },
-    speaker: { premium: 3200 },
+  '16': {
+    screen: { premium: 30000, near: 17800, china: 11500 },
+    battery: { premium: 7000, near: 6500 },
+    back: { premium: 11000 },
+    camera: { near: 13000 },
+    port: { premium: 9500 },
+    speaker: { premium: 5000 },
   },
-  14: {
+  '15-pro': {
+    screen: { premium: 35000, china: 12000 },
+    battery: { premium: 7000, near: 6500 },
+    back: { premium: 11000 },
+    camera: { near: 13000 },
+    port: { premium: 9500 },
+    speaker: { premium: 5000 },
+  },
+  '15': {
+    screen: { premium: 30000, near: 17800, china: 11500 },
+    battery: { premium: 7000, near: 6500 },
+    back: { premium: 11000 },
+    camera: { near: 13000 },
+    port: { premium: 9500 },
+    speaker: { premium: 5000 },
+  },
+  '14': {
     screen: { premium: 22700, near: 14000, china: 11000 },
     battery: { premium: 7000, near: 6500, china: 4500 },
     back: { premium: 11000 },
@@ -67,12 +75,20 @@ const prices = {
     port: { premium: 8000 },
     speaker: { premium: 5000 },
   },
-  13: {
+  '13': {
     screen: { premium: 17000, near: 12000, china: 8000 },
     battery: { premium: 6000, near: 5000, china: 4000 },
     back: { premium: 9000 },
     camera: { near: 10000 },
     port: { premium: 5500 },
+  },
+  '12': {
+    screen: { premium: 16000, near: 11000, china: 6000 },
+    battery: { premium: 5000, near: 4000 },
+    back: { near: 8000 },
+    camera: { near: 8800 },
+    port: { premium: 5500 },
+    speaker: { premium: 3200 },
   },
 }
 
@@ -95,6 +111,17 @@ const laptopServices = [
   { id: 'usb', icon: 'usb', title: 'USB-разъём', price: 1000, from: true },
 ]
 
+// Цены на компьютеры — из общего прайса сайта
+const pcServices = [
+  { id: 'diag', icon: 'diag', title: 'Диагностика', price: 1000 },
+  { id: 'clean', icon: 'fan', title: 'Профилактика', price: 1500 },
+  { id: 'os', icon: 'laptop', title: 'Переустановка ПО', price: 1500, from: true },
+  { id: 'psu', icon: 'port', title: 'Ремонт блока питания', price: 700, from: true },
+  { id: 'board', icon: 'chip', title: 'Цепь питания материнской платы', price: 1000, from: true },
+  { id: 'virus', icon: 'shield', title: 'Антивирус', price: 1000, from: true },
+  { id: 'parts', icon: 'usb', title: 'Замена комплектующих, за шт.', price: 500, from: true },
+]
+
 // Цен на серверное оборудование на сайте нет — всё «по запросу»
 const serverServices = [
   { id: 'diag', icon: 'diag', title: 'Диагностика' },
@@ -104,18 +131,36 @@ const serverServices = [
 ]
 
 const device = (category, name, big, image) => ({ category, name, big, image })
-const iphonePhotos = { 17: iphone, 16: iphone, 15: iphone15, 14: iphone12, 13: iphone12, 12: iphone12 }
+// [название, ключ цен, крупная надпись, фото]
+const iphones = [
+  ...['17 Pro Max', '17 Pro', '17'].map((n) => [n, n, '17', iphone]),
+  ...['16 Pro Max', '16 Pro', '16'].map((n) => [n, n, '16', iphone]),
+  ...['15 Pro Max', '15 Pro', '15'].map((n) => [n, n, '15', iphone15]),
+  ...['14 Pro Max', '14 Pro', '14', '13 Pro Max', '13 Pro', '13', '12 Pro Max', '12 Pro', '12']
+    .map((n) => [n, n, n.split(' ')[0], iphone12]),
+  ...['11 Pro Max', '11 Pro', '11'].map((n) => [n, n, '11', iphoneX]),
+  ...['XS Max', 'XS', 'XR', 'X'].map((n) => [n, n, n.split(' ')[0], iphoneX]),
+  ...['8', '7', '6s', '6'].map((n) => [n, n, n, iphoneClassic]),
+].map(([name, key, big, photo]) => ({
+  ...device('iphone', `iPhone ${name}`, big, photo),
+  key: key.toLowerCase().replaceAll(' ', '-'),
+  group: name.startsWith('X') ? 'X' : name.split(' ')[0],
+}))
 
 // big — крупная надпись поверх картинки
 export const categories = [
   {
     id: 'iphone', title: 'iPhone', heading: 'iPhone', image: iphone, services: iphoneServices,
-    models: ['17', '16', '15', '14', '13', '12'].map((n) => device('iphone', `iPhone ${n}`, n, iphonePhotos[n])),
+    models: iphones,
   },
   {
     id: 'macbook', title: 'MacBook', heading: 'MacBook', image: laptop, services: laptopServices,
     models: [['Air 13"', 'Air'], ['Air 15"', 'Air'], ['Pro 14"', 'Pro'], ['Pro 16"', 'Pro']]
       .map(([n, big]) => device('macbook', `MacBook ${n}`, big)),
+  },
+  {
+    id: 'pc', title: 'ПК', heading: 'ПК', image: pc, services: pcServices,
+    models: ['Игровой ПК', 'Офисный ПК', 'Моноблок'].map((n) => device('pc', n, 'PC')),
   },
   {
     id: 'server', title: 'Серверы и сети', heading: 'сервер', image: server, services: serverServices,
@@ -125,12 +170,13 @@ export const categories = [
 ]
 
 export const devices = categories.flatMap((c) => c.models)
-export const DEFAULT_DEVICE = 1 // iPhone 16: на сайте ещё нет цен на 17
+export const DEFAULT_DEVICE = devices.findIndex((d) => d.name === 'iPhone 16') // на сайте ещё нет цен на 17
 
 export const getOptions = (model, service) => {
   if (model.category === 'iphone') {
-    const tiers = prices[model.big]?.[service.id]
-    if (tiers) return qualities.filter((q) => tiers[q.id]).map((q) => ({ ...q, price: tiers[q.id] }))
+    const tiers = prices[model.key]?.[service.id]
+    // от дешёвой к дорогой
+    if (tiers) return qualities.filter((q) => tiers[q.id]).map((q) => ({ ...q, price: tiers[q.id] })).sort((a, b) => a.price - b.price)
   }
   if (service.price) {
     return [{ id: 'work', short: 'Стоимость работы', label: 'работа', price: service.price, from: service.from }]
