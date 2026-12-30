@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 // Нативный <dialog>: фокус внутри окна и закрытие по Esc работают из коробки.
-export default function Modal({ title, onClose, className = '', children }) {
+export default function Modal({ title, onClose, className = '', hideTitle = false, children }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function Modal({ title, onClose, className = '', children }) {
     >
       <div className="modal__body">
         <button type="button" className="modal__close" onClick={onClose} aria-label="Закрыть">×</button>
-        <h3 className="modal__title">{title}</h3>
+        {!hideTitle && <h3 className="modal__title">{title}</h3>}
         {children}
       </div>
     </dialog>

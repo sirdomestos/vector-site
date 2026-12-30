@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import logo from '../images/logo.png'
 import Modal from './Modal.jsx'
 import RepairMenu from './RepairMenu.jsx'
 
@@ -19,8 +18,7 @@ export default function MobileMenu({ links, onAccount }) {
       </button>
 
       {open && (
-        <Modal title="Меню" className="sheet" onClose={close}>
-          <img className="sheet__logo" src={logo} alt="Вектор — ремонт компьютерной техники" />
+        <Modal title="Меню" hideTitle className="sheet" onClose={close}>
           <nav className="sheet__nav">
             {links.map(([href, label]) => (
               <a key={href} href={href} onClick={close}>{label}</a>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import repair from '../images/pic1.png'
 import admin from '../images/pic2.png'
 import sales from '../images/pic3.png'
@@ -36,6 +36,21 @@ export default function Hero({ onRequest }) {
   const track = useRef(null)
   const [active, setActive] = useState(0)
 
+  const [touching, setTouching] = useState(false)
+
+  // Автопрокрутка на мобильной версии. Отсчёт начинается заново после каждого листания,
+  // а пока палец на фото — стоит.
+  useEffect(() => {
+    if (touching) return
+    const mobile = window.matchMedia('(max-width: 900px)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer = setTimeout(function next() {
+      if (mobile.matches && !still.matches && !document.hidden) goTo((active + 1) % cards.length)
+      else timer = setTimeout(next, 4000)
+    }, 4000)
+    return () => clearTimeout(timer)
+  }, [active, touching])
+
   const onScroll = () => {
     const el = track.current
     const max = el.scrollWidth - el.clientWidth
@@ -51,7 +66,14 @@ export default function Hero({ onRequest }) {
   return (
     <section className="container hero" id="catalog">
       <h1>Ремонт компьютерной<br /> техники в Симферополе</h1>
-      <div className="hero__cards" ref={track} onScroll={onScroll}>
+      <div
+        className="hero__cards"
+        ref={track}
+        onScroll={onScroll}
+        onTouchStart={() => setTouching(true)}
+        onTouchEnd={() => setTouching(false)}
+        onTouchCancel={() => setTouching(false)}
+      >
         {cards.map((card) => (
           <figure key={card.title} onPointerEnter={appear} onPointerMove={follow}>
             <div className="hero__photo">

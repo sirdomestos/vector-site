@@ -237,14 +237,21 @@ section.container + section.container { padding-top: clamp(72px, 9vw, 128px); }
 .modal__body { position: relative; padding: 32px 28px 28px; }
 .modal__close { position: absolute; top: 12px; right: 18px; font-size: 28px; color: #6e6e73; }
 .modal__title { margin-bottom: 20px; padding-right: 28px; font: 600 24px/1.2 -apple-system, BlinkMacSystemFont, var(--text); text-transform: none; }
-.form { display: grid; gap: 12px; }
-.form input, .form textarea { padding: 14px 16px; border: 0; background: #fff; resize: vertical; }
+.form { display: grid; gap: 10px; }
+.form__field { display: grid; gap: 4px; }
+.form input, .form textarea { width: 100%; padding: 13px 15px; border: 1px solid transparent; background: #fff; font-size: 16px; resize: none; transition: border-color .2s; }
+.form input:focus, .form textarea:focus { outline: none; border-color: #111; }
+.form input[aria-invalid='true'] { border-color: #c4001a; }
+.form__error { font-size: 13px; color: #c4001a; }
+.form__order { padding-left: 12px; border-left: 2px solid #111; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+.form .form__submit { margin-top: 6px; background: #111; color: #fff; text-align: center; text-decoration: none; }
+.form .form__submit:hover { background: #2c2c2e; filter: none; }
 
 
 
 @media (max-width: 900px) {
   .hero { padding-top: 76px; }
-  .hero__cards { grid-auto-columns: 80%; }
+  .hero__cards { grid-auto-columns: 100%; }
   .dots { display: flex; }
   .repair__grid, .offers { grid-template-columns: minmax(0, 1fr); }
   .about__text { columns: 1; }
@@ -296,8 +303,13 @@ section.container + section.container { padding-top: clamp(72px, 9vw, 128px); }
   }
   .burger span { width: 18px; height: 2px; background: #111; }
 }
-.sheet { width: calc(100% - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
-.sheet__logo { display: block; height: 36px; margin-bottom: 12px; }
+.sheet {
+  width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; overflow-y: auto;
+  background: rgb(245 245 247 / .62); box-shadow: none;
+}
+.sheet .modal__body { padding: 76px 24px calc(32px + env(safe-area-inset-bottom)); }
+/* Крестик — на месте бургера */
+.sheet .modal__close { top: 14px; right: 16px; width: 46px; height: 46px; color: #1d1d1f; font-size: 34px; }
 .sheet__nav > a, .sheet__nav > button {
   display: flex; justify-content: space-between; width: 100%; padding: 12px 0;
   border-bottom: 1px solid rgb(0 0 0 / .08); text-align: left;
