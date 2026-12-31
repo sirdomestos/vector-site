@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import logo from '../images/logo.png'
 import RepairMenu from './RepairMenu.jsx'
 import MobileMenu from './MobileMenu.jsx'
@@ -6,6 +6,7 @@ import MobileMenu from './MobileMenu.jsx'
 const links = [
   ['#top', 'Главная'],
   ['#catalog', 'Каталог'],
+  ['#organization', 'Организациям'],
   ['#contacts', 'Контакты'],
 ]
 
@@ -44,19 +45,24 @@ export default function Header({ menuOpen, setMenuOpen, onAccount }) {
             <img src={logo} alt="Вектор — ремонт компьютерной техники" />
           </a>
           <nav className="header__nav">
-            {links.map(([href, label]) => (
-              <a key={href} href={href} onClick={close} onPointerEnter={close}>{label}</a>
+            {links.map(([href, label], i) => (
+              <Fragment key={href}>
+                <a href={href} onClick={close} onPointerEnter={close}>{label}</a>
+                {/* «Ремонт» стоит сразу после «Главной» */}
+                {i === 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={menuOpen}
+                    aria-controls="repair-menu"
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setMenuOpen(true)}
+                    onPointerDown={(e) => (pointer.current = e.pointerType)}
+                    onClick={onToggle}
+                  >
+                    Ремонт
+                  </button>
+                )}
+              </Fragment>
             ))}
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls="repair-menu"
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setMenuOpen(true)}
-              onPointerDown={(e) => (pointer.current = e.pointerType)}
-              onClick={onToggle}
-            >
-              Ремонт
-            </button>
           </nav>
           <button type="button" className="header__account" onClick={onAccount} aria-label="Личный кабинет">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
