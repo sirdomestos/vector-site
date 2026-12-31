@@ -25,10 +25,13 @@ export default function MobileMenu({ links, onAccount }) {
                 <a href={href} onClick={close}>{label}</a>
                 {i === 0 && (
                   <>
-                  <button type="button" aria-expanded={prices} onClick={() => setPrices(!prices)}>
-                    Ремонт <span aria-hidden="true">{prices ? '−' : '+'}</span>
-                  </button>
-                  {prices && <RepairMenu onClose={close} />}
+                  <div className="sheet__split">
+                      <a href="#services" onClick={close}>Ремонт</a>
+                      <button type="button" aria-expanded={prices} aria-label="Цены прямо в меню" onClick={() => setPrices(!prices)}>
+                        {prices ? '−' : '+'}
+                      </button>
+                    </div>
+                    {prices && <RepairMenu onClose={close} />}
                   </>
                 )}
               </Fragment>

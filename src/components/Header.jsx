@@ -30,7 +30,10 @@ export default function Header({ menuOpen, setMenuOpen, onAccount }) {
 
   // Мышью меню открывается наведением, касанием и клавиатурой — нажатием
   const onToggle = () => {
-    setMenuOpen(pointer.current === 'mouse' ? true : !menuOpen)
+    if (pointer.current === 'mouse') {
+      location.hash = '#services' // щелчок мышью — на страницу ремонта, меню открывается наведением
+      close()
+    } else setMenuOpen(!menuOpen)
     pointer.current = null
   }
 

@@ -35,6 +35,7 @@ export default function RepairMenu({ onClose }) {
 
         <div className="menu__col menu__links">
           <p className="menu__label">Ещё</p>
+          <a href="#services" onClick={onClose}>Все услуги и цены</a>
           <a href="#repair" onClick={onClose}>Рассчитать ремонт iPhone</a>
           <a href={company.warranty} target="_blank" rel="noreferrer">Условия гарантии</a>
           <a href="#contacts" onClick={onClose}>Контакты</a>

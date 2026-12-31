@@ -3,34 +3,40 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Repair from './components/Repair.jsx'
 import Organization from './components/Organization.jsx'
+import Services from './components/Services.jsx'
 import Info from './components/Info.jsx'
 import Modal from './components/Modal.jsx'
 import RequestForm from './components/RequestForm.jsx'
 import Contacts from './components/Contacts.jsx'
 
-// «Организация» — отдельная страница по адресу #organization. «Контакты» внизу есть на обеих
-const isOrganization = (current) => location.hash === '#organization' || (current && location.hash === '#contacts')
+// Отдельные страницы по адресу в хеше. «Контакты» внизу есть на каждой, по ним страница не меняется
+const pages = {
+  '#services': 'Ремонт техники — Вектор',
+  '#organization': 'Обслуживание организаций — Вектор',
+}
+const pageFor = (current) => {
+  if (pages[location.hash]) return location.hash
+  return location.hash === '#contacts' ? current : ''
+}
 
 export default function App() {
-  const [organization, setOrganization] = useState(() => isOrganization(false))
+  const [page, setPage] = useState(() => pageFor(''))
   const switched = useRef(false)
 
   useEffect(() => {
-    const onHash = () => setOrganization(isOrganization)
+    const onHash = () => setPage(pageFor)
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
   // Браузер прокручивает к якорю раньше, чем появится новая страница, поэтому прокручиваем сами
   useLayoutEffect(() => {
-    document.title = organization
-      ? 'Обслуживание организаций — Вектор'
-      : 'Вектор — ремонт компьютерной техники в Симферополе'
-    const target = organization ? null : document.getElementById(location.hash.slice(1))
+    document.title = pages[page] ?? 'Вектор — ремонт компьютерной техники в Симферополе'
+    const target = page ? null : document.getElementById(location.hash.slice(1))
     if (target && location.hash !== '#top') target.scrollIntoView({ behavior: 'instant' })
-    else if (switched.current || organization) window.scrollTo({ top: 0, behavior: 'instant' })
+    else if (switched.current || page) window.scrollTo({ top: 0, behavior: 'instant' })
     switched.current = true
-  }, [organization])
+  }, [page])
 
   const [request, setRequest] = useState(null) // { order }
   const [info, setInfo] = useState(null) // { title, text }
@@ -41,9 +47,9 @@ export default function App() {
   return (
     <>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} onAccount={() => setInfo({ title: 'Личный кабинет', text: 'Вход в личный кабинет пока не подключён.' })} />
-      {organization ? (
-        <Organization onRequest={openRequest} />
-      ) : (
+      {page === '#organization' && <Organization onRequest={openRequest} />}
+      {page === '#services' && <Services onRequest={openRequest} />}
+      {page === '' && (
         <main id="top">
           <Hero onRequest={openRequest} />
           <Repair onCheckout={openRequest} />

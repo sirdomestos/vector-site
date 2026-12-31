@@ -3,7 +3,7 @@ import Odometer from './Odometer.jsx'
 import { benefits, contract, intro, orgServices, tariffs } from '../organization.js'
 
 // Что появляется при прокрутке
-const REVEAL = 'h1, h2, .org__intro p, .org__benefits li, .org__services article, .org__contract, .org__group'
+const REVEAL = 'h1, h2, .org__note, .org__intro p, .org__benefits li, .org__services article, .org__contract, .org__group'
 
 export default function Organization({ onRequest }) {
   const page = useRef(null)
@@ -80,6 +80,7 @@ export default function Organization({ onRequest }) {
 
       <section className="org__block">
         <h2>Тарифный план вне обслуживания</h2>
+        <p className="org__note">* — входит в техническое обслуживание</p>
         {tariffs.map((group) => (
           <div key={group.title} className="org__group">
             <h3>{group.title}</h3>
