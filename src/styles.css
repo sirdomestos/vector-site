@@ -551,3 +551,8 @@ section.container + section.container { padding-top: clamp(72px, 9vw, 128px); }
   45% { translate: 26px; opacity: 0; }
   46% { translate: -18px; opacity: 0; }
 }
+
+/* Без голубой подсветки и выделения при касаниях. Обводка для клавиатуры остаётся */
+html { -webkit-tap-highlight-color: transparent; }
+button, .pill, .stage, .hero__cards figure, .dots { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stage img, .hero__cards img { -webkit-user-drag: none; }
