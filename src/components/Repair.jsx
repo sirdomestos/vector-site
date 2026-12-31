@@ -12,9 +12,21 @@ const Fade = ({ side }) => (
   </div>
 )
 
+// Подсказка идёт под курсором; на касаниях стоит на месте (см. стили)
+const moveHint = (e) => {
+  if (e.pointerType !== 'mouse') return
+  const hint = e.currentTarget.querySelector('.stage__hint')
+  const box = e.currentTarget.getBoundingClientRect()
+  const half = hint.offsetWidth / 2
+  const x = Math.min(Math.max(e.clientX - box.left, half), box.width - half)
+  hint.style.translate = `${x - half}px ${e.clientY - box.top + 22}px`
+}
+
 export default function Repair({ onCheckout }) {
   const [{ modelIndex, prevIndex }, setView] = useState({ modelIndex: DEFAULT_DEVICE, prevIndex: DEFAULT_DEVICE })
   const [picking, setPicking] = useState(false)
+  const [tapped, setTapped] = useState(false)
+  if (picking && !tapped) setTapped(true)
   const [openId, setOpenId] = useState(null) // открыт только один пункт
   const [selected, setSelected] = useState({}) // { serviceId: qualityId }
   const [edges, setEdges] = useState({ top: true, bottom: false })
@@ -144,10 +156,20 @@ export default function Repair({ onCheckout }) {
       <h2>Починим {category.heading}?</h2>
       <div className="repair__grid">
         <div className="device">
-          <button type="button" className="device__pick" onClick={() => setPicking(true)}>
-            Выберите устройство <span className="arrow-down">↓</span>
-          </button>
-          <div className="stage" onClick={() => setPicking(true)}>
+          <div
+            className="stage"
+            role="button"
+            tabIndex={0}
+            aria-label={`Выберите устройство, сейчас ${model.name}`}
+            onClick={() => setPicking(true)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return
+              e.preventDefault()
+              setPicking(true)
+            }}
+            onPointerEnter={moveHint}
+            onPointerMove={moveHint}
+          >
           <div className="carousel">
             <div className="carousel__track">
               {/* Двигаются только прежняя и новая модель: промежуточные не пролистываются */}
@@ -171,8 +193,19 @@ export default function Repair({ onCheckout }) {
             )}
             <span key={`in-${modelIndex}`} className={prevIndex !== modelIndex ? 'numbers__in' : ''}>{model.big}</span>
           </div>
+            <span className="stage__hint" aria-hidden="true">Выберите устройство</span>
+            {!tapped && (
+              <span className="tap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#fff" stroke="#111" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 11.5V4.5a1.5 1.5 0 0 1 3 0V10a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v.8a1.4 1.4 0 0 1 2.8.2v3.5c0 3.6-2.5 6.5-6.3 6.5h-1.3c-2 0-3.300-.8-4.500-2.400L4.6 14.800a1.6 1.6 0 0 1 2.4-2.1l2 1.8z" />
+                </svg>
+              </span>
+            )}
           </div>
-          <p className="device__name">{model.name}</p>
+          <button type="button" className="device__name" tabIndex={-1} onClick={() => setPicking(true)}>
+            {model.name}
+            <span className="device__change"> · сменить <Icon name="chevron" /></span>
+          </button>
         </div>
 
         <div className={hasTiers ? 'has-budget' : undefined}>

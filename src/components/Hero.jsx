@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import repair from '../images/pic1.png'
 import admin from '../images/pic2.png'
 import sales from '../images/pic3.png'
@@ -32,35 +32,97 @@ const appear = (e) => {
   button.style.transition = ''
 }
 
+const COUNT = cards.length
+const PAUSE = 4000
+const phone = window.matchMedia('(max-width: 900px)')
+const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+const subscribe = (notify) => {
+  phone.addEventListener('change', notify)
+  return () => phone.removeEventListener('change', notify)
+}
+
+// На телефоне при нажатии стрелка «улетает» вправо и возвращается
+const fire = (e) => {
+  if (!phone.matches || still.matches) return false
+  e.currentTarget.classList.add('is-fired')
+  return true
+}
+const rest = (e) => e.currentTarget.classList.remove('is-fired')
+
 export default function Hero({ onRequest }) {
   const track = useRef(null)
+  const settle = useRef(0)
+  const touching = useRef(false)
   const [active, setActive] = useState(0)
+  const [held, setHeld] = useState(false)
+  const mobile = useSyncExternalStore(subscribe, () => phone.matches)
 
-  const [touching, setTouching] = useState(false)
+  // Карусель по кругу: на телефоне по краям стоят копии последнего и первого слайда
+  // Форму открываем чуть позже, чтобы анимацию стрелки было видно
+  const pending = useRef(0)
+  const request = (e, title) => {
+    clearTimeout(pending.current)
+    if (fire(e)) pending.current = setTimeout(() => onRequest(title), 400)
+    else onRequest(title)
+  }
+  useEffect(() => () => clearTimeout(pending.current), [])
 
-  // Автопрокрутка на мобильной версии. Отсчёт начинается заново после каждого листания,
-  // а пока палец на фото — стоит.
-  useEffect(() => {
-    if (touching) return
-    const mobile = window.matchMedia('(max-width: 900px)')
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let timer = setTimeout(function next() {
-      if (mobile.matches && !still.matches && !document.hidden) goTo((active + 1) % cards.length)
-      else timer = setTimeout(next, 4000)
-    }, 4000)
-    return () => clearTimeout(timer)
-  }, [active, touching])
+  const offset = mobile ? 1 : 0
+  const slides = mobile ? [cards[COUNT - 1], ...cards, cards[0]] : cards
 
-  const onScroll = () => {
+  const moveTo = (index, behavior = 'smooth') => {
     const el = track.current
-    const max = el.scrollWidth - el.clientWidth
-    if (max > 0) setActive(Math.round((el.scrollLeft / max) * (cards.length - 1)))
+    el.scrollTo({ left: index * el.clientWidth, behavior })
+  }
+  const position = () => Math.round(track.current.scrollLeft / track.current.clientWidth)
+
+  // Встали на копию — незаметно переносимся на настоящий слайд
+  const normalize = () => {
+    if (!phone.matches || touching.current) return
+    const index = position()
+    if (index === 0) moveTo(COUNT, 'instant')
+    else if (index === COUNT + 1) moveTo(1, 'instant')
   }
 
-  const goTo = (i) => {
-    setActive(i)
-    const card = track.current.children[i]
-    track.current.scrollTo({ left: card.offsetLeft, behavior: 'smooth' })
+  useLayoutEffect(() => {
+    moveTo(mobile ? 1 : 0, 'instant')
+    setActive(0)
+  }, [mobile])
+
+  // Поворот телефона меняет ширину слайда — остаёмся на том же
+  useEffect(() => {
+    const realign = () => phone.matches && moveTo(active + 1, 'instant')
+    window.addEventListener('resize', realign)
+    return () => window.removeEventListener('resize', realign)
+  }, [active])
+
+  // Автопрокрутка. Отсчёт начинается заново после каждого листания, а пока палец на фото — стоит.
+  useEffect(() => {
+    if (!mobile || held) return
+    let timer = setTimeout(function next() {
+      if (!still.matches && !document.hidden) moveTo(position() + 1)
+      timer = setTimeout(next, PAUSE)
+    }, PAUSE)
+    return () => clearTimeout(timer)
+  }, [mobile, held, active])
+
+  useEffect(() => () => clearTimeout(settle.current), [])
+
+  const onScroll = () => {
+    if (!mobile) return
+    setActive((position() - offset + COUNT) % COUNT)
+    clearTimeout(settle.current)
+    settle.current = setTimeout(normalize, 120)
+  }
+
+  const hold = (value) => {
+    touching.current = value
+    setHeld(value)
+    if (!value) {
+      clearTimeout(settle.current)
+      settle.current = setTimeout(normalize, 120)
+    }
   }
 
   return (
@@ -70,25 +132,33 @@ export default function Hero({ onRequest }) {
         className="hero__cards"
         ref={track}
         onScroll={onScroll}
-        onTouchStart={() => setTouching(true)}
-        onTouchEnd={() => setTouching(false)}
-        onTouchCancel={() => setTouching(false)}
+        onTouchStart={() => hold(true)}
+        onTouchEnd={() => hold(false)}
+        onTouchCancel={() => hold(false)}
       >
-        {cards.map((card) => (
-          <figure key={card.title} onPointerEnter={appear} onPointerMove={follow}>
-            <div className="hero__photo">
-              <img src={card.img} alt={card.title} />
-            </div>
-            <figcaption>
-              <span>{card.title}</span>
-              {card.link ? (
-                <a className="pill" href={card.link} target="_blank" rel="noreferrer">перейти в каталог</a>
-              ) : (
-                <button type="button" className="pill" onClick={() => onRequest(card.title)}>оставить заявку</button>
-              )}
-            </figcaption>
-          </figure>
-        ))}
+        {slides.map((card, i) => {
+          const copy = mobile && (i === 0 || i === COUNT + 1)
+          return (
+            <figure
+              key={copy ? `copy-${i}` : card.title}
+              aria-hidden={copy || undefined}
+              onPointerEnter={appear}
+              onPointerMove={follow}
+            >
+              <div className="hero__photo">
+                <img src={card.img} alt={card.title} />
+              </div>
+              <figcaption>
+                <span>{card.title}</span>
+                {card.link ? (
+                  <a className="pill" href={card.link} target="_blank" rel="noreferrer" onClick={fire} onAnimationEnd={rest}>перейти в каталог<span className="pill__arrow" aria-hidden="true">→</span></a>
+                ) : (
+                  <button type="button" className="pill" onClick={(e) => request(e, card.title)} onAnimationEnd={rest}>оставить заявку<span className="pill__arrow" aria-hidden="true">→</span></button>
+                )}
+              </figcaption>
+            </figure>
+          )
+        })}
       </div>
       <div className="dots">
         {cards.map((card, i) => (
@@ -96,7 +166,7 @@ export default function Hero({ onRequest }) {
             key={card.title}
             type="button"
             className={i === active ? 'is-active' : ''}
-            onClick={() => goTo(i)}
+            onClick={() => moveTo(i + offset)}
             aria-label={card.title}
           />
         ))}
